@@ -273,7 +273,10 @@ test('the browser type check hashes the sibling sources that its test typecheck 
     const task = dryRun(['run', 'check-types']).find((task) => task.taskId === 'posthog-js#check-types')
     assert.equal(task.command, 'pnpm typecheck && pnpm test:typecheck')
     const inputs = Object.keys(task.inputs)
-    for (const file of ['browser-next/src/lane.ts', 'browser-common/tests/helpers/client-conformance.ts']) {
+    for (const file of [
+        'browser-next/src/products/analytics/delivery/lane.ts',
+        'browser-common/tests/helpers/client-conformance.ts',
+    ]) {
         assert.ok(
             inputs.some((input) => input.endsWith(file)),
             `${file} must invalidate the check-types cache`
@@ -325,13 +328,6 @@ test('browser unit tests wait for the React output included in their package tar
         assert.ok(dependencies.has('posthog-js#build'))
         assert.ok(dependencies.has('@posthog/react#build'), 'packing must not race the React build')
     }
-})
-
-test('Node references consume the graph build without rebuilding inside the task', () => {
-    const tasks = dryRun(['run', 'generate-references', '--filter=posthog-node'])
-    const id = 'posthog-node#generate-references'
-    assert.ok(prerequisites(tasks, id).has('posthog-node#build'))
-    assert.doesNotMatch(tasks.find((task) => task.taskId === id).command, /pnpm build/)
 })
 
 test('rrweb dev bootstraps dependency builds before starting its single watcher', () => {

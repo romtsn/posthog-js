@@ -11,7 +11,7 @@ import rebuild, {
 } from '../src/rebuild';
 import { NodeType } from '@posthog/rrweb-types';
 import { createMirror, Mirror, normalizeCssString } from '../src/utils';
-import snapshot from '../src/snapshot';
+import snapshot, { visitSnapshot } from '../src/snapshot';
 
 const expect = _expect as unknown as {
   <T = unknown>(actual: T): {
@@ -87,6 +87,84 @@ describe('rebuild', function () {
     );
     expect(doc.querySelector('#literal')?.childElementCount).toBe(0);
     expect(doc.querySelector('#after')?.textContent).toBe('after');
+  });
+
+  describe('selects', () => {
+    it.each(['private', ''])(
+      'clears a masked selection with value %j',
+      (value) => {
+        const source = document.implementation.createHTMLDocument();
+        source.body.innerHTML =
+          '<select><option value="" disabled>Choose</option>' +
+          '<option value="public">Public</option>' +
+          '<option value="*******">Stars</option>' +
+          '<option value="private">Private</option></select>';
+        source.querySelector('select')!.value = value;
+        const serialized = snapshot(source, { maskAllInputs: true })!;
+        const doc = document.implementation.createHTMLDocument();
+        rebuild(serialized, { doc, mirror, cache });
+        const select = doc.querySelector('select')!;
+        expect(select.selectedIndex).toBe(-1);
+        expect(select.value).toBe('');
+      },
+    );
+
+    it.each(['public', 'private', '*'])(
+      'preserves a custom-mask passthrough first option %j',
+      (value) => {
+        const source = document.implementation.createHTMLDocument();
+        source.body.innerHTML =
+          `<select><option value="${value}">Allowed</option>` +
+          '<option value="other">Other</option></select>';
+        const serialized = snapshot(source, {
+          maskAllInputs: true,
+          maskInputFn: (text) => text,
+        })!;
+        const doc = document.implementation.createHTMLDocument();
+        rebuild(serialized, { doc, mirror, cache });
+        expect(doc.querySelector('select')!.value).toBe(value);
+        visitSnapshot(serialized, (node) => {
+          if (node.type !== NodeType.Element) return;
+          if (node.tagName === 'select')
+            expect(node.attributes.rr_maskedSelect).toBeUndefined();
+          if (node.tagName === 'option')
+            expect(node.attributes.selected).toBeUndefined();
+        });
+      },
+    );
+
+    it('does not infer masking from a literal asterisk in a legacy snapshot', () => {
+      const source = document.implementation.createHTMLDocument();
+      source.body.innerHTML =
+        '<select><option value="*">All</option>' +
+        '<option value="private">Private</option></select>';
+      const serialized = snapshot(source)!;
+      visitSnapshot(serialized, (node) => {
+        if (node.type === NodeType.Element && node.tagName === 'option') {
+          delete node.attributes.selected;
+        }
+      });
+      const doc = document.implementation.createHTMLDocument();
+      rebuild(serialized, { doc, mirror, cache });
+      const select = doc.querySelector('select')!;
+      expect(select.value).toBe('*');
+      expect(select.selectedIndex).toBe(0);
+    });
+
+    it('preserves multiple unmasked selections', () => {
+      const source = document.implementation.createHTMLDocument();
+      source.body.innerHTML =
+        '<select multiple><option value="a" selected>A</option>' +
+        '<option value="b">B</option><option value="c" selected>C</option></select>';
+      const doc = document.implementation.createHTMLDocument();
+      rebuild(snapshot(source)!, { doc, mirror, cache });
+      expect(
+        Array.from(
+          doc.querySelector('select')!.selectedOptions,
+          (option) => option.value,
+        ),
+      ).toEqual(['a', 'c']);
+    });
   });
 
   describe('rr_dataURL', function () {
@@ -1166,6 +1244,57 @@ ul li.specified c.\\:hover img {
       expect((doctypes[0] as DocumentType).publicId).toBe(
         '-//W3C//DTD HTML 4.01//EN',
       );
+
+      document.body.removeChild(iframe);
+    });
+
+    it('should not throw HierarchyRequestError when target document already has a root element', function () {
+      const iframe = document.createElement('iframe');
+      document.body.appendChild(iframe);
+      const targetDoc = iframe.contentDocument!;
+      // Simulates the unexplained production case where the old root survives `document.open()`.
+      vi.spyOn(targetDoc, 'open').mockReturnValue(targetDoc);
+      const existingRoot = targetDoc.documentElement;
+      expect(existingRoot).not.toBeNull();
+
+      expect(() =>
+        buildNodeWithSN(
+          {
+            id: 1,
+            type: NodeType.Document,
+            childNodes: [
+              {
+                id: 2,
+                tagName: 'html',
+                type: NodeType.Element,
+                attributes: { lang: 'en' },
+                childNodes: [
+                  {
+                    id: 3,
+                    tagName: 'body',
+                    type: NodeType.Element,
+                    attributes: {},
+                    childNodes: [],
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            doc: targetDoc,
+            mirror,
+            hackCss: false,
+            cache,
+          },
+        ),
+      ).not.toThrow();
+
+      const roots = Array.from(targetDoc.childNodes).filter(
+        (child) => child.nodeType === Node.ELEMENT_NODE,
+      );
+      expect(roots).toHaveLength(1);
+      expect(targetDoc.documentElement.getAttribute('lang')).toBe('en');
+      expect(targetDoc.body).not.toBeNull();
 
       document.body.removeChild(iframe);
     });

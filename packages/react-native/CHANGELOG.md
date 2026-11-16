@@ -1,5 +1,38 @@
 # posthog-react-native
 
+## 4.87.0
+
+### Minor Changes
+
+- [#5693](https://github.com/PostHog/posthog-js/pull/5693) [`d8389d7`](https://github.com/PostHog/posthog-js/commit/d8389d7a4e7070e26c3baab96b77f8c0607df82a) Thanks [@marandaneto](https://github.com/marandaneto)! - Treat failed flag evaluations as unavailable: Node `getFeatureFlag()`/`isFeatureEnabled()` return `undefined`, `getAllFlags()` omits failed keys, and no failed values or payloads are exposed.
+  (2026-11-15)
+
+### Patch Changes
+
+- Updated dependencies [[`d8389d7`](https://github.com/PostHog/posthog-js/commit/d8389d7a4e7070e26c3baab96b77f8c0607df82a)]:
+  - @posthog/core@1.68.0
+
+## 4.86.0
+
+### Minor Changes
+
+- [#5601](https://github.com/PostHog/posthog-js/pull/5601) [`09a0f1f`](https://github.com/PostHog/posthog-js/commit/09a0f1fa25946196895e2023e61da0609bef7579) Thanks [@turnipdabeets](https://github.com/turnipdabeets)! - Add `setAppLanguage()` to send the language your app displays as `$app_language` on every event
+  (2026-11-10)
+
+### Patch Changes
+
+- Updated dependencies [[`b5e9b69`](https://github.com/PostHog/posthog-js/commit/b5e9b69437837064210974577c1351be21c88ca3), [`1ae99e2`](https://github.com/PostHog/posthog-js/commit/1ae99e2909dbbf5b21b374a850c56bbf2fbee52b), [`fee9bee`](https://github.com/PostHog/posthog-js/commit/fee9bee95c7978fd81c0e2dde6d3ec8a766e7082)]:
+  - @posthog/types@1.423.0
+  - @posthog/react-native-plugin@2.13.1
+  - @posthog/core@1.66.0
+
+## 4.85.4
+
+### Patch Changes
+
+- [#5586](https://github.com/PostHog/posthog-js/pull/5586) [`441658f`](https://github.com/PostHog/posthog-js/commit/441658f2519af0b17ec33c2a31eddb6ee9f59f50) Thanks [@marandaneto](https://github.com/marandaneto)! - Forward Expo skipOnConflict and force options to shared Android upload defaults when native symbol uploads are enabled.
+  (2026-11-09)
+
 ## 4.85.3
 
 ### Patch Changes

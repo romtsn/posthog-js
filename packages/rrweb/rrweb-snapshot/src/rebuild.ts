@@ -14,6 +14,7 @@ import {
   extractFileExtension,
   attachShadowRootSafely,
   SCRIPT_PLACEHOLDER,
+  restoreSelectState,
 } from './utils';
 import postcss, { type Parser } from 'postcss';
 
@@ -582,6 +583,11 @@ export function buildNodeWithSN(
         n.type === NodeType.Document &&
         childN.type == NodeType.Element
       ) {
+        // Defensive: a root left over after `doc.open()` throws HierarchyRequestError on append, cause unknown.
+        const existingRoot = (node as Document).documentElement;
+        if (existingRoot) {
+          node.removeChild(existingRoot);
+        }
         const htmlElement = childNode as HTMLElement;
         let body: HTMLBodyElement | null = null;
         htmlElement.childNodes.forEach((child) => {
@@ -632,6 +638,7 @@ export function buildNodeWithSN(
     }
   }
 
+  if (!skipChild) restoreSelectState(node, mirror);
   return node;
 }
 
