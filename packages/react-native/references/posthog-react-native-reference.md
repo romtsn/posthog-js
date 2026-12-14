@@ -226,7 +226,7 @@ The optional `@posthog/react-native-plugin` package needs `posthog-ios`. Choose 
 
 | Path                       | Requirements                                                                                             | Setup                                                                                                                         |
 | -------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| CocoaPods                  | React Native 0.75 or later and Xcode 26 or later                                                         | Run `pod install` in `ios`. The plugin podspec resolves `posthog-ios` 4.0 through Swift Package Manager. This is the default. |
+| CocoaPods                  | React Native 0.75 or later and Xcode 26.3 or later                                                       | Run `pod install` in `ios`. The plugin podspec resolves `posthog-ios` 4.0 through Swift Package Manager. This is the default. |
 | Full Swift Package Manager | `@posthog/react-native-plugin` 3.0 or later, Xcode 26 or later, and an iOS 15 or later deployment target | Run `npx react-native spm add --deintegrate --yes` in `ios`. Don't run `pod install`.                                         |
 
 The full path uses React Native's experimental integration without CocoaPods. Every native dependency in your app must support it. `--deintegrate` removes CocoaPods from the iOS project, so commit or back up the project first. PostHog verifies this path with an iOS-only React Native 0.87.1 app and React Native Community CLI 20.2.0. It is not verified with Expo.
@@ -3526,6 +3526,7 @@ React Native survey appearance, including native-only text scaling options.
 | <a id="property-ratingbuttonactivecolor"></a> `ratingButtonActiveColor?` | `string` | - | - | `SurveyAppearance.ratingButtonActiveColor` |
 | <a id="property-ratingbuttoncolor"></a> `ratingButtonColor?` | `string` | - | - | `SurveyAppearance.ratingButtonColor` |
 | <a id="property-shufflequestions"></a> `shuffleQuestions?` | `boolean` | - | - | `SurveyAppearance.shuffleQuestions` |
+| <a id="property-skipbuttontext"></a> `skipButtonText?` | `string` | - | - | `SurveyAppearance.skipButtonText` |
 | <a id="property-submitbuttoncolor"></a> `submitButtonColor?` | `string` | - | - | `SurveyAppearance.submitButtonColor` |
 | <a id="property-submitbuttontext"></a> `submitButtonText?` | `string` | - | - | `SurveyAppearance.submitButtonText` |
 | <a id="property-submitbuttontextcolor"></a> `submitButtonTextColor?` | `string` | - | - | `SurveyAppearance.submitButtonTextColor` |
@@ -3571,6 +3572,7 @@ React Native survey appearance, including native-only text scaling options.
 | <a id="ratingbuttonactivecolor"></a> `ratingButtonActiveColor?` | `string` |
 | <a id="ratingbuttoncolor"></a> `ratingButtonColor?` | `string` |
 | <a id="shufflequestions"></a> `shuffleQuestions?` | `boolean` |
+| <a id="skipbuttontext"></a> `skipButtonText?` | `string` |
 | <a id="submitbuttoncolor"></a> `submitButtonColor?` | `string` |
 | <a id="submitbuttontext"></a> `submitButtonText?` | `string` |
 | <a id="submitbuttontextcolor"></a> `submitButtonTextColor?` | `string` |
@@ -3720,6 +3722,7 @@ fixed-width button and has nowhere to grow.
 | <a id="property-introscreendescription"></a> `introScreenDescription?` | `string` |
 | <a id="property-introscreenheader"></a> `introScreenHeader?` | `string` |
 | <a id="property-name-4"></a> `name?` | `string` |
+| <a id="property-skipbuttontext"></a> `skipButtonText?` | `string` |
 | <a id="property-submitbuttontext"></a> `submitButtonText?` | `string` |
 | <a id="property-thankyoumessageclosebuttontext"></a> `thankYouMessageCloseButtonText?` | `string` |
 | <a id="property-thankyoumessagedescription"></a> `thankYouMessageDescription?` | `string` |
